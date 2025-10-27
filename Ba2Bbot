@@ -1,0 +1,69 @@
+ba2b-bot/
+│
+├─ src/main/java/com/bot/Main.java
+├─ src/main/java/com/bot/BotListener.java
+├─ pom.xml
+└─ README.md
+package com.bot;
+
+import net.dv8tion.jda.api.JDABuilder;
+import net.dv8tion.jda.api.entities.Activity;
+import net.dv8tion.jda.api.hooks.ListenerAdapter;
+import javax.security.auth.login.LoginException;
+
+public class Main extends ListenerAdapter {
+    public static void main(String[] args) throws LoginException {
+        String token = System.getenv("DISCORD_TOKEN"); // Token depuis Render
+        JDABuilder.createDefault(token)
+                  .setActivity(Activity.playing("Ba2b 🎮✨"))
+                  .addEventListeners(new BotListener())
+                  .build();
+        System.out.println("Bot lancé !");
+    }
+}
+package com.bot;
+
+import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.hooks.ListenerAdapter;
+
+public class BotListener extends ListenerAdapter {
+    @Override
+    public void onMessageReceived(MessageReceivedEvent event) {
+        if (event.getAuthor().isBot()) return;
+
+        String msg = event.getMessage().getContentRaw().toLowerCase();
+
+        if (msg.equals("!salut")) {
+            event.getChannel().sendMessage("Salut " + event.getAuthor().getName() + "! Bienvenue sur Ba2b 🎮✨").queue();
+        }
+
+        if (msg.equals("!aide")) {
+            event.getChannel().sendMessage("Commandes disponibles : !salut, !aide").queue();
+        }
+    }
+}
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.bot</groupId>
+    <artifactId>ba2b-bot</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <dependencies>
+        <dependency>
+            <groupId>net.dv8tion</groupId>
+            <artifactId>JDA</artifactId>
+            <version>5.0.0-alpha.20</version>
+        </dependency>
+    </dependencies>
+</project>
+# Ba2b Bot Discord Java
+
+## Déploiement sur Render
+1. Sur Render → New Web Service → Connect to GitHub → choisir ce dépôt
+2. Build Command : `mvn clean install`
+3. Start Command : `java -jar target/ba2b-bot-1.0-SNAPSHOT.jar`
+4. Ajouter une variable d’environnement :
+   - Name : DISCORD_TOKEN
+   - Value : ton token Discord
+5. Déployer
